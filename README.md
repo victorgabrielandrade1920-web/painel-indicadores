@@ -2,6 +2,19 @@
 
 Coleta todo dia o dólar, a meta Selic e o IPCA na API do Banco Central, guarda o histórico em SQLite e publica um painel com gráficos. O painel também responde: **quanto viraram R$ 1.000** parados, em dólar ou rendendo a Selic, comparados com a inflação?
 
+**Painel no ar:** https://victorgabrielandrade1920-web.github.io/painel-indicadores/
+
+## Como funciona
+
+Um programa em Python (o "robô") roda sozinho no GitHub todo dia, mesmo com o meu computador desligado. A cada vez, ele:
+
+1. Pergunta ao Banco Central quanto estão o dólar, a Selic e a inflação.
+2. Anota no banco de dados o que há de novo.
+3. Atualiza o painel.
+4. Avisa se o dólar tiver subido mais de 2% num dia.
+
+É como alguém que entra no site do Banco Central todo dia, copia os números numa planilha e refaz os gráficos, só que sem ninguém precisar fazer isso.
+
 ## Arquitetura
 
 ```
