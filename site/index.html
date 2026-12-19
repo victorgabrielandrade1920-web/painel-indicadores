@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de indicadores — dólar, Selic e IPCA</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Indicadores do Brasil</h1>
+      <p id="atualizacao">Carregando…</p>
+    </header>
+    <div class="filtros" role="group" aria-label="Período">
+      <button type="button" data-dias="30" aria-pressed="false">30 dias</button>
+      <button type="button" data-dias="365" aria-pressed="true">1 ano</button>
+      <button type="button" data-dias="1826" aria-pressed="false">5 anos</button>
+    </div>
+    <section class="cartao" id="comparacao">
+      <h2>Quanto viraram R$ 1.000?</h2>
+      <p class="variacao periodo"></p>
+      <ul class="comparativo"></ul>
+      <p class="nota">O traço em cada barra marca o valor necessário para empatar com a inflação. Valores brutos, sem imposto de renda, IOF nem a taxa da casa de câmbio. Não é recomendação de investimento.</p>
+    </section>
+    <div id="cartoes"></div>
+    <footer>
+      Fonte: <a href="https://www3.bcb.gov.br/sgspub/">Banco Central do Brasil (SGS)</a>,
+      séries 1, 11, 432 e 433. Coleta diária automática.
+    </footer>
+  </main>
+  <script src="comparacao.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

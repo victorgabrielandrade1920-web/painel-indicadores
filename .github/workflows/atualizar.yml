@@ -1,0 +1,57 @@
+name: Atualizar painel
+
+on:
+  schedule:
+    - cron: "0 22 * * *" # 19h de Brasília, todos os dias
+  workflow_dispatch:
+    inputs:
+      testar_alerta:
+        description: "Enviar um aviso de teste do dólar"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: painel
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Testes
+        run: |
+          python -m unittest -v
+          node --test tests/comparacao.test.js
+      - name: Coletar dados do Banco Central
+        run: python -m coletor.atualizar
+      - name: Salvar banco e JSON no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/indicadores.db site/dados.json
+          git diff --cached --quiet || git commit -m "dados: coleta de $(date -u +%F)"
+          git push
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: publicar
+        uses: actions/deploy-pages@v5
+      - name: Avisar alta do dólar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m coletor.avisar ${{ inputs.testar_alerta && '--teste' || '' }}
