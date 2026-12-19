@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from contextlib import closing
 from datetime import date
+from http.client import IncompleteRead, RemoteDisconnected
 from pathlib import Path
+from unittest import mock
 from urllib.error import HTTPError
 
 from coletor import atualizar, bcb
@@ -47,6 +49,19 @@ class TesteBuscar(unittest.TestCase):
     def test_descarta_datas_futuras(self):
         abrir = resposta('[{"data":"19/12/2026","valor":"13.75"},{"data":"20/12/2026","valor":"13.75"}]')
         self.assertEqual(bcb.buscar(432, HOJE, HOJE, abrir), [("2026-12-19", 13.75)])
+
+
+class TesteTentativas(unittest.TestCase):
+    def test_repete_quando_a_conexao_cai(self):
+        for falha in (RemoteDisconnected("caiu"), ConnectionResetError(), IncompleteRead(b"")):
+            with mock.patch("time.sleep"), mock.patch.object(bcb, "buscar", side_effect=[falha, []]):
+                self.assertEqual(bcb.buscar_com_tentativas(1, HOJE, HOJE), [])
+
+    def test_desiste_depois_de_quatro_tentativas(self):
+        with mock.patch("time.sleep"), mock.patch.object(bcb, "buscar", side_effect=OSError) as buscar:
+            with self.assertRaises(OSError):
+                bcb.buscar_com_tentativas(1, HOJE, HOJE)
+        self.assertEqual(buscar.call_count, 4)
 
 
 class TesteAtualizar(unittest.TestCase):

@@ -2,7 +2,8 @@
 import json
 import time
 from datetime import date, datetime
-from urllib.error import HTTPError, URLError
+from http.client import HTTPException
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 URL = ("https://api.bcb.gov.br/dados/serie/bcdata.sgs.{serie}/dados"
@@ -30,12 +31,12 @@ def buscar(serie: int, inicio: date, fim: date, abrir=urlopen) -> list[tuple[str
     return pontos
 
 
-def buscar_com_tentativas(serie: int, inicio: date, fim: date, tentativas: int = 3):
+def buscar_com_tentativas(serie: int, inicio: date, fim: date, tentativas: int = 4):
     """Repete a busca em falhas passageiras de rede ou do servidor."""
     for tentativa in range(1, tentativas + 1):
         try:
             return buscar(serie, inicio, fim)
-        except (URLError, TimeoutError, ValueError):
+        except (OSError, HTTPException, ValueError):  # OSError inclui URLError e timeout
             if tentativa == tentativas:
                 raise
-            time.sleep(5 * tentativa)
+            time.sleep(10 * tentativa)
